@@ -109,7 +109,18 @@ const UI = (() => {
     return `${d}/${m}/${y}`;
   }
 
-  return { toast, rangeVal, uid, formatDate };
+  /** Escapa dados inseridos pelo usuário antes de renderizá-los como HTML. */
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    })[character]);
+  }
+
+  return { toast, rangeVal, uid, formatDate, escapeHTML };
 })();
 
 /* ================================================================
@@ -210,13 +221,13 @@ const Trainer = (() => {
       <div class="block-item">
         <div class="block-item__info">
           <div class="block-item__title">
-            <span class="block-item__badge">${block.category}</span>
+            <span class="block-item__badge">${UI.escapeHTML(block.category)}</span>
           </div>
           <div class="block-item__meta">
-            <span>Qtd: ${block.qty}</span>
-            <span>Intensidade: ${block.intensityValue || '—'} (${block.intensityType})</span>
-            <span>Tempo: ${block.minutes} min</span>
-            ${block.notes ? `<span>📝 ${block.notes}</span>` : ''}
+            <span>Qtd: ${UI.escapeHTML(block.qty)}</span>
+            <span>Intensidade: ${UI.escapeHTML(block.intensityValue || '—')} (${UI.escapeHTML(block.intensityType)})</span>
+            <span>Tempo: ${UI.escapeHTML(block.minutes)} min</span>
+            ${block.notes ? `<span>📝 ${UI.escapeHTML(block.notes)}</span>` : ''}
           </div>
         </div>
         ${removable ? `
@@ -287,16 +298,16 @@ const Trainer = (() => {
     list.innerHTML = [...workouts].reverse().map((w) => `
       <div class="workout-card">
         <div class="workout-card__header">
-          <span class="workout-card__title">${w.athlete}</span>
-          <button class="btn btn--danger btn--icon-sm btn-delete-workout" data-id="${w.id}" title="Excluir treino">🗑</button>
+          <span class="workout-card__title">${UI.escapeHTML(w.athlete)}</span>
+          <button class="btn btn--danger btn--icon-sm btn-delete-workout" data-id="${UI.escapeHTML(w.id)}" title="Excluir treino">🗑</button>
         </div>
         <div class="workout-card__meta">
-          <span>📅 ${UI.formatDate(w.date)}</span>
-          <span>🎯 ${w.goal}</span>
-          <span>ID: <code>${w.id}</code></span>
+          <span>📅 ${UI.escapeHTML(UI.formatDate(w.date))}</span>
+          <span>🎯 ${UI.escapeHTML(w.goal)}</span>
+          <span>ID: <code>${UI.escapeHTML(w.id)}</code></span>
         </div>
         <div class="workout-card__blocks">
-          ${w.blocks.map((b) => `<span class="block-item__badge">${b.category} (${b.minutes}min)</span>`).join('')}
+          ${w.blocks.map((b) => `<span class="block-item__badge">${UI.escapeHTML(b.category)} (${UI.escapeHTML(b.minutes)}min)</span>`).join('')}
         </div>
       </div>
     `).join('');
@@ -363,12 +374,12 @@ const Athlete = (() => {
     list.innerHTML = workout.blocks.map((b, i) => `
       <div class="block-item">
         <div class="block-item__info">
-          <div class="block-item__title"><span class="block-item__badge">${b.category}</span></div>
+          <div class="block-item__title"><span class="block-item__badge">${UI.escapeHTML(b.category)}</span></div>
           <div class="block-item__meta">
-            <span>Qtd: ${b.qty}</span>
-            <span>Intensidade: ${b.intensityValue || '—'} (${b.intensityType})</span>
-            <span>Tempo: ${b.minutes} min</span>
-            ${b.notes ? `<span>📝 ${b.notes}</span>` : ''}
+            <span>Qtd: ${UI.escapeHTML(b.qty)}</span>
+            <span>Intensidade: ${UI.escapeHTML(b.intensityValue || '—')} (${UI.escapeHTML(b.intensityType)})</span>
+            <span>Tempo: ${UI.escapeHTML(b.minutes)} min</span>
+            ${b.notes ? `<span>📝 ${UI.escapeHTML(b.notes)}</span>` : ''}
           </div>
         </div>
       </div>`).join('');
@@ -538,8 +549,8 @@ const DataTab = (() => {
 
     document.getElementById('metrics-grid').innerHTML = metrics.map((m) => `
       <div class="metric-item">
-        <span class="metric-label">${m.label}</span>
-        <span class="metric-value">${m.value}</span>
+        <span class="metric-label">${UI.escapeHTML(m.label)}</span>
+        <span class="metric-value">${UI.escapeHTML(m.value)}</span>
       </div>`).join('');
   }
 
@@ -591,11 +602,11 @@ const DataTab = (() => {
     const max = entries[0][1] || 1;
     container.innerHTML = entries.map(([cat, val]) => `
       <div class="dist-row">
-        <span class="dist-row__label">${cat}</span>
+        <span class="dist-row__label">${UI.escapeHTML(cat)}</span>
         <div class="dist-bar-track">
           <div class="dist-bar-fill" style="width:${(val / max * 100).toFixed(1)}%"></div>
         </div>
-        <span class="dist-row__count">${val}${unit}</span>
+        <span class="dist-row__count">${UI.escapeHTML(val)}${UI.escapeHTML(unit)}</span>
       </div>`).join('');
   }
 
